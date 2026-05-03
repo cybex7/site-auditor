@@ -1,0 +1,21 @@
+{
+  "name": "site-auditor",
+  "version": "1.0.0",
+  "description": "Playwright-based website console and network auditor with CSV/HTML reporting",
+  "main": "audit.js",
+  "author": "Arash",
+  "license": "MIT",
+  "keywords": [
+    "playwright",
+    "audit",
+    "network-monitor",
+    "console-errors"
+  ],
+  "scripts": {
+    "audit": "node audit.js"
+  },
+  "dependencies": {
+    "csv-writer": "^1.6.0",
+    "playwright-core": "^1.54.2"
+  }
+}
