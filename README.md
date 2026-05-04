@@ -14,52 +14,6 @@ It helps answer questions like:
 - Which pages have failed or unhealthy network requests?
 - What exact browser-side errors appeared for each page?
 
-## How It Works
-
-1. URLs are defined line by line in [urls.txt](./urls.txt).
-2. The script launches system Chrome through `playwright-core` in headless mode.
-3. The console module listens to:
-   - `console` events with type `error`
-   - `pageerror` events for uncaught runtime exceptions
-4. The network module listens to:
-   - `requestfailed` events
-   - `response` events with `4xx`/`5xx` statuses
-   - slow requests that cross the configured threshold
-5. Repeated issues are grouped to keep the output readable.
-6. Each run creates a dedicated report folder for the selected module:
-
-```text
-reports/
-  console/<timestamp>/
-    index.html
-    report.csv
-  network/<timestamp>/
-    index.html
-    report.csv
-```
-
-## Project Structure
-
-```text
-.
-├── audit.js
-├── urls.txt
-├── package.json
-├── README.md
-├── .gitignore
-├── .prettierrc
-├── LICENSE
-└── src
-    ├── modules
-    │   ├── console
-    │   │   └── generate-html-report.js
-    │   └── network
-    │       └── generate-html-report.js
-    └── shared
-        ├── navigation.js
-        └── utils.js
-```
-
 ## Requirements
 
 - Node.js 18+
@@ -70,19 +24,23 @@ This project uses `playwright-core`, not the full `playwright` package, so it do
 ## Setup
 
 1. Install Node.js dependencies:
+
 ```bash
 npm install
 ```
 
-2. Download Playwright WebKit binary (needed for Safari-like console audit):
+2. Download Playwright Browsers (WebKit/Chrome binaries):
+
 ```bash
 npx playwright install webkit
 ```
-*(Note: You can safely ignore the warning about installing `@playwright/test` during this step).*
 
-3. **(Linux Only)** If you get an error about missing host system dependencies when running the audit, install them via apt:
+_(Note: You can safely ignore the warning about installing `@playwright/test` during this step)._
+
+3. **(Linux Only)** Install required host system dependencies for headless browsers. Playwright has a built-in command to automatically fetch exactly what your Linux distribution needs:
+
 ```bash
-sudo apt-get update && sudo apt-get install -y libevent-2.1-7t64 libgstreamer-plugins-bad1.0-0 libavif16
+sudo npx playwright install-deps
 ```
 
 ## Usage
@@ -107,6 +65,30 @@ The CSV for the same run will be here:
 ```text
 reports/console/<timestamp>/report.csv
 reports/network/<timestamp>/report.csv
+```
+
+## How It Works
+
+1. URLs are defined line by line in [urls.txt](./urls.txt).
+2. The script launches system Chrome through `playwright-core` in headless mode.
+3. The console module listens to:
+   - `console` events with type `error`
+   - `pageerror` events for uncaught runtime exceptions
+4. The network module listens to:
+   - `requestfailed` events
+   - `response` events with `4xx`/`5xx` statuses
+   - slow requests that cross the configured threshold
+5. Repeated issues are grouped to keep the output readable.
+6. Each run creates a dedicated report folder for the selected module:
+
+```text
+reports/
+  console/<timestamp>/
+    index.html
+    report.csv
+  network/<timestamp>/
+    index.html
+    report.csv
 ```
 
 ## Output
